@@ -63,7 +63,9 @@ for package in ("faster_whisper", "ctranslate2", "tokenizers"):
 
 a = Analysis([str(root / "main.py")], pathex=[str(root)], datas=datas, binaries=binaries,
              hiddenimports=hiddenimports,
-             excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets"])
+             excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets",
+                       # mutagen（GPL）只供 yt-dlp 寫入影片中繼資料，食影筆記用不到。
+                       "mutagen"])
 # Qt 使用 Windows 內建 ICU；避免從開發工具 PATH 收進符號名稱不同的 ICU。
 a.binaries = [entry for entry in a.binaries
               if not re.fullmatch(r"icu(uc|dt|in)\d*\.dll", Path(entry[0]).name.lower())]

@@ -66,6 +66,9 @@ Type: files; Name: "{autodesktop}\RecipeLens.lnk"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 授權文件：LICENSE 安裝時改名為 LICENSE.txt，Windows 使用者雙擊即可用記事本開啟。
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\食影筆記"; Filename: "{app}\RecipeLens.exe"; AppUserModelID: "RecipeLens.App"
