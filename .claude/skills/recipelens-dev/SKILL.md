@@ -1,11 +1,34 @@
 ---
 name: recipelens-dev
-description: 在 RecipeLens 專案撰寫、修改、重構或除錯 Python 程式時使用，包含新增功能、修 bug、調整 PySide6 介面、補測試與更新依賴。規範 rtk 指令前綴、模組分工、執行緒、測試與憑證處理。只驗證食譜產物或重現轉換失敗時改用 recipelens-validate。
+description: 在 RecipeLens 專案撰寫、修改、重構或除錯 Python 程式時使用，包含新增功能、修 bug、調整 PySide6 介面、補測試與更新依賴。本專案與 Codex 共用，讀或改前先查看 Codex 的變更與協作紀錄。規範 rtk 指令前綴、模組分工、執行緒、測試與憑證處理。只驗證食譜產物或重現轉換失敗時改用 recipelens-validate。
 ---
 
 # RecipeLens 寫程式注意事項
 
 動手前先讀根目錄 `AGENTS.md` 與 `readme.md`，本技能是其補充；兩者衝突時以 `AGENTS.md` 為準。保留使用者既有設定與未提交的修改。回覆與文件用臺灣繁體中文。
+
+## 0. 雙 AI 協作：讀或改之前先看 Codex 做了什麼
+
+本專案同時由 Claude Code 與 Codex 編輯。你是 Claude，另一個 AI 是 Codex。工作區裡不是你本次造成的變更，一律視為 Codex 或使用者的成果。
+
+**開始讀或改之前**
+
+1. 讀 `docs/ai-worklog.md` 最上方幾筆紀錄（新的在上），掌握 Codex 最近改了哪些檔案、哪些項目標示「進行中」、留下哪些未完成事項與注意事項。
+2. 查看工作區：`rtk git status`、`rtk git log -n 10 --stat`；有未提交修改時，對本次要碰的檔案執行 `rtk git diff -- <檔案>`，弄清楚是誰、改了什麼。
+3. Codex 有「進行中」的紀錄涉及同一檔案或同一功能時，先告知使用者並等待確認，不同時修改同一處。
+4. 紀錄與程式實況不一致時以程式為準，並在回報中指出差異。
+
+**修改時**
+
+- 不還原、覆寫或順手重構 Codex 未提交的修改；不執行 `git checkout -- .`、`git restore`、`git reset --hard`、`git stash`、`git clean` 等會吞掉他人變更的指令。
+- 每次編輯前重新讀取檔案最新內容，不沿用稍早讀到的版本（Codex 可能在這段期間改過）。
+- 認為 Codex 的變更有錯時，先在回報中說明並建議修正；只有本次任務必須修正才動手，且在紀錄中註明。
+- 維持檔案原有的 UTF-8 編碼與換行（CRLF），避免整檔換行差異讓 Codex 的 diff 失真。
+
+**結束前**
+
+- 在 `docs/ai-worklog.md` 最上方新增一筆紀錄，作者寫 `Claude`，格式依檔案開頭說明。未完成或中斷時狀態寫「進行中」，並寫明停在哪一步。
+- 提交時只加入自己本次修改的檔案（`rtk git add <檔案>`），不用 `git add -A` / `git add .` 把 Codex 的修改一起提交；commit 訊息開頭標註 `[Claude]`。
 
 ## 1. Shell 指令一律經過 rtk
 
@@ -64,4 +87,5 @@ description: 在 RecipeLens 專案撰寫、修改、重構或除錯 Python 程�
 
 - 功能、設定、依賴或操作方式有變，同步更新 `readme.md`。
 - 新增、移動、改名、移除或變更 `.py` 檔用途時，同步更新 `readme.md` 的「專案目錄與入口」。收尾時比對專案檔案清單，確認每個 `.py`（含測試、測試輔助模組及 `__init__.py`）都在對應路徑的同一行以 `#` 標註繁體中文用途。
+- 依第 0 節在 `docs/ai-worklog.md` 留下紀錄。
 - 簡短回報：改了哪些檔案、為什麼、跑了哪些測試與結果、尚未驗證的項目。

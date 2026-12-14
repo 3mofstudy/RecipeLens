@@ -12,14 +12,14 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 
 腳本會安裝相依套件、下載 FFmpeg、yt-dlp、Deno 到 `build\`、執行單元測試、以 PyInstaller 資料夾版打包、檢查內附工具，最後以 Inno Setup 產生 `dist\installer\RecipeLens-Setup-<版本>.exe`。`-SkipTests` 略過測試，`-RefreshTools` 重新下載最新版工具。
 
-GitHub Actions（`.github/workflows/windows-installer.yml`）在每次推送時打包並保留安裝程式作為 Artifact。發布新版時，先修改 `pyproject.toml` 的 `version`，再推送相同版本的標籤：
+GitHub Actions（`.github/workflows/windows-installer.yml`）只在手動觸發時打包，推送程式碼不會自動打包。發布新版：
 
-```powershell
-git tag v0.2.0
-git push origin v0.2.0
-```
+1. 修改 `pyproject.toml` 的 `version`，執行 `uv lock` 更新鎖定檔，commit 後推送到 `main`。
+2. 到 GitHub repo 的「Actions → Windows 安裝程式」，按「Run workflow」，分支選 `main`，勾選「發布到 GitHub Releases」後執行。
 
-CI 會建立 GitHub Release，附上 `RecipeLens-Setup-0.2.0.exe` 與固定檔名的 `RecipeLens-Setup.exe`。CI 所需的 Google 用戶端放在 Actions Secret `GOOGLE_CLIENT_JSON`，錯誤回報設定放在 `REPORT_ENDPOINT_JSON`。安裝程式尚未進行程式碼簽章。
+勾選發布時，CI 會依版本號建立 `v<版本>` 標籤與 GitHub Release，附上 `RecipeLens-Setup-<版本>.exe` 與固定檔名的 `RecipeLens-Setup.exe`；版本號已發布過會直接停止，避免覆蓋舊版。不勾選則只產生測試用安裝檔，保留在該次執行的 Artifacts。
+
+CI 所需的 Google 用戶端放在 Actions Secret `GOOGLE_CLIENT_JSON`，錯誤回報設定放在 `REPORT_ENDPOINT_JSON`。安裝程式尚未進行程式碼簽章。
 
 ## Google OAuth 用戶端
 

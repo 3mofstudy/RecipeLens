@@ -1,12 +1,14 @@
-# 每次推送都打包 Windows 安裝程式；推送 v* 標籤時另外發布到 GitHub Releases。
+# 只在 Actions 頁面手動按「Run workflow」時打包 main 分支最新程式碼。
+# 勾選「發布」時，依 pyproject.toml 的版本建立 v<版本> 標籤與 GitHub Release。
 name: Windows 安裝程式
 
 on:
-  push:
-    branches: [main, RecipeLens-win]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "發布到 GitHub Releases（不勾只產生測試用安裝檔）"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -53,13 +55,13 @@ jobs:
             Write-Warning "未設定 REPORT_ENDPOINT_JSON Secret，安裝版將無法回報錯誤。"
           }
 
-      - name: 確認版本號與標籤一致
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: 確認版本號尚未發布
+        if: inputs.release
         shell: pwsh
         run: |
           $version = (Select-String -Path pyproject.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
-          if ("v$version" -ne "${{ github.ref_name }}") {
-            throw "pyproject.toml 的版本 $version 與標籤 ${{ github.ref_name }} 不一致"
+          if (git ls-remote --tags origin "refs/tags/v$version") {
+            throw "v$version 已經發布過。請先修改 pyproject.toml 的 version 並執行 uv lock，推送後再打包。"
           }
 
       - name: 打包
@@ -74,15 +76,17 @@ jobs:
 
       # 固定檔名的副本讓 releases/latest/download/RecipeLens-Setup.exe 永遠指向最新版。
       - name: 準備固定檔名
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: inputs.release
         shell: pwsh
         run: Copy-Item "${{ steps.build.outputs.installer }}" RecipeLens-Setup.exe
 
       - name: 發布 Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: inputs.release
         uses: softprops/action-gh-release@v2
         with:
-          name: 食影筆記 ${{ github.ref_name }}
+          tag_name: v${{ steps.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: 食影筆記 v${{ steps.build.outputs.version }}
           files: |
             ${{ steps.build.outputs.installer }}
             RecipeLens-Setup.exe
